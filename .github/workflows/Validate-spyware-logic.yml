@@ -1,0 +1,35 @@
+name: Validate Spyware Logic
+
+on:
+  push:
+    paths:
+      - '**.java'
+      - '**.kt'
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v3
+
+    - name: Set up JDK 17
+      uses: actions/setup-java@v3
+      with:
+        java-version: '17'
+        distribution: 'temurin'
+
+    - name: Compile Spyware Logic Snippet
+      run: |
+        mkdir -p temp_compile
+        cp *.java temp_compile/
+        cd temp_compile
+        javac -d out *.java
+        echo "Compilation successful: Spyware logic syntax verified."
+
+    - name: Run Static Analysis
+      run: |
+        cd temp_compile
+        javac -Xlint:unchecked -Xlint:deprecation -d out *.java
+        
